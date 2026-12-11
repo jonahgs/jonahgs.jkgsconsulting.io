@@ -1,0 +1,13 @@
+
+.work-proof { background: var(--wash); border-block: 1px solid var(--line); }
+.work-proof-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(1.25rem, 3.2vw, 3rem); }
+.work-proof-example { background: var(--paper); border: 1px solid var(--line); padding: clamp(1.25rem, 3.1vw, 2.5rem); min-width: 0; }
+.work-proof-example .eyebrow { margin-bottom: .65rem; letter-spacing: .09em; font-size: .78rem; }
+.work-proof-example h3 { margin-bottom: .65rem; }
+.proof-flow { margin: 1.3rem 0 0; }
+.proof-flow > div { display: grid; grid-template-columns: minmax(7.5rem, .75fr) minmax(0, 1.55fr); gap: .4rem 1rem; padding: .7rem 0; border-top: 1px solid var(--line); }
+.proof-flow > div:last-child { padding-bottom: 0; }
+.proof-flow dt { color: var(--green); font-weight: 700; }
+.proof-flow dd { margin: 0; overflow-wrap: anywhere; }
+@media (max-width: 840px) { .work-proof-grid { grid-template-columns: 1fr; } }
+@media (max-width: 500px) { .proof-flow > div { grid-template-columns: 1fr; gap: .1rem; } }
