@@ -4,7 +4,18 @@
   // Local UI events carry only fixed labels. No message data or email addresses.
   const labels={'/':'home','/index.html':'home','/card/':'card','/card':'card','/card/index.html':'card','/services.html':'services','/practical-ai.html':'ai','/operations.html':'operations','/contact.html':'contact','/food-product-development.html':'food','/fractional-operations.html':'support','/about.html':'about'};
   const page=labels[location.pathname]||'other';
-  function measure(action,subject=''){
+  // Send only known labels. Never pass link URLs, form fields or draft text.
+  const topicsByKey=new Map(Object.entries({
+    systems:'ai',operations:'operations',products:'food',fractional:'fractional',
+    workshops:'workshops',audit:'audit',funding:'funding'
+  }));
+  const pageTopics={ai:'ai',operations:'operations',food:'food',support:'fractional'};
+  const topic=url=>topicsByKey.get(url.searchParams.get('service')) || 'general';
+  const sourceTopic=page==='contact'?topic(new URL(location.href)):pageTopics[page]||'general';
+  function measure(action,subject=sourceTopic){
+    if(typeof window.gtag==='function' && page!=='card' && page!=='other'){
+      window.gtag('event',action,{source_page:page,service_type:subject,content_group:subject});
+    }
     const detail=Object.freeze({action,page,subject});
     document.dispatchEvent(new CustomEvent('jkgs:action',{detail}));
   }
@@ -19,8 +30,9 @@
     else if(target.protocol==='mailto:')measure('email_click');
     else if(target.origin===location.origin){
       const key=labels[target.pathname];
-      if(key==='contact')measure('contact_click');
-      else if(['ai','operations','food','support'].includes(key))measure('service_click',key);
+      if(key==='contact')measure('contact_click',topic(target));
+      else if(key==='services' && target.hash==='#workshops')measure('service_click','workshops');
+      else if(pageTopics[key])measure('service_click',pageTopics[key]);
     }
   });
   const menu=q('.menu'), mobile=q('#mobile-navigation');
@@ -79,14 +91,18 @@
     const message=q('#message'), review=q('#draft-review');
     const draft=q('#draft-content'), status=q('#copy-status');
     message.addEventListener('input',()=>message.setCustomValidity(''));
+    // Build the mailto only on activation. The draft never enters a link attribute.
+    q('#open-email').addEventListener('click',()=>{
+      const title=topics[service.value]||topics.unsure;
+      measure('email_click');
+      location.href='mailto:info@jkgsconsulting.com?subject='+encodeURIComponent('JKGS Consulting | '+title)+'&body='+encodeURIComponent(draft.textContent);
+    });
     form.addEventListener('submit',e=>{
       e.preventDefault();
       if(!message.value.trim()){message.setCustomValidity('Enter a short message.');message.reportValidity();return}
       if(!form.reportValidity())return;
-      const topic=topics[service.value]||topics.unsure;
       const body=['Hi Jonah,','',message.value.trim()].join('\r\n');
       draft.textContent=body;
-      q('#open-email').href='mailto:info@jkgsconsulting.com?subject='+encodeURIComponent('JKGS Consulting | '+topic)+'&body='+encodeURIComponent(body);
       status.textContent='';
       form.hidden=true;review.hidden=false;
       q('#draft-heading').focus();
